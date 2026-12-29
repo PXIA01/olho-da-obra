@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olho da Obra — fiscal de obra pela foto do celular</title>
+<style>
+:root{--bg:#14100c;--card:#221b14;--card2:#2b2118;--txt:#f5ead9;--mut:#c9b79c;--acc:#ffb020;--acc2:#ff7a1a;--ok:#3ddc84;--warn:#ffd23f;--bad:#ff5252;--line:#453626}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{background:linear-gradient(135deg,#3a2410,#1d1409);padding:18px 16px;border-bottom:3px solid var(--acc)}
+header h1{margin:0;font-size:28px}header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:980px;margin:0 auto;padding:14px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:20px}.card h3{margin:14px 0 8px}
+.aviso{background:#3a2c07;border:1px solid var(--warn);border-radius:12px;padding:12px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:28px;color:var(--acc)}.kpi span{color:var(--mut);font-size:13px}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:14px}
+input,select,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#171208;color:var(--txt);font-size:16px}
+.grid2{display:grid;gap:10px}@media(min-width:700px){.grid2{grid-template-columns:1fr 1fr}}
+button{border:0;border-radius:12px;padding:15px 18px;font-size:17px;font-weight:700;cursor:pointer;background:var(--acc);color:#241703;width:100%;margin-top:10px}
+button.sec{background:#3a2d1d;color:var(--txt);border:1px solid var(--line)}
+button:active{transform:scale(.99)}
+.btnrow{display:grid;gap:10px}@media(min-width:700px){.btnrow{grid-template-columns:1fr 1fr}}
+.checks{display:grid;gap:8px;margin-top:8px}
+.checks label{display:flex;gap:10px;align-items:center;background:var(--card2);padding:12px;border-radius:10px;color:var(--txt);margin:0;font-size:16px}
+.checks input{width:24px;height:24px;accent-color:var(--acc)}
+#cameraWrap{display:none;position:relative;border-radius:14px;overflow:hidden;background:#000;margin-top:12px}
+#video{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+#ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;pointer-events:none}
+.moldura{position:absolute;inset:7% 6%;border:3px dashed var(--acc);border-radius:10px;pointer-events:none}
+.moldura span{position:absolute;top:-14px;left:12px;background:var(--acc);color:#241703;font-weight:800;padding:2px 10px;border-radius:20px;font-size:13px}
+.timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.foto{background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.foto img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.foto div{padding:8px;font-size:13px}.foto b{color:var(--acc)}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;background:#4a3517;color:var(--warn);font-size:12px;font-weight:700}
+.comp{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.comp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#imgDepois{clip-path:inset(0 0 0 50%)}
+.comp .rot{position:absolute;top:10px;background:rgba(0,0,0,.65);padding:3px 10px;border-radius:20px;font-weight:700;z-index:3}
+#rotAntes{left:10px}#rotDepois{right:10px}
+input[type=range]{accent-color:var(--acc);padding:0}
+#mapaDiff{width:100%;border-radius:12px;border:1px solid var(--line);background:#000}
+.alerta{border-radius:12px;padding:12px;margin-top:8px;font-size:16px}
+.alerta.alto{background:#4a1414;border:1px solid var(--bad)}
+.alerta.medio{background:#3a2c07;border:1px solid var(--warn)}
+.alerta.ok{background:#12351f;border:1px solid var(--ok)}
+.entrega{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;display:flex;gap:12px;align-items:center}
+.entrega img{width:64px;height:48px;object-fit:cover;border-radius:8px}
+.diverg{color:var(--bad);font-weight:800}.confere{color:var(--ok);font-weight:800}
+#relatorio{white-space:pre-wrap;background:#171208;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
+.mut{color:var(--mut)} .grande{font-size:19px}
+</style>
+</head>
+<body>
+<header>
+<h1>👁️ Olho da Obra</h1>
+<p>Fiscal de obra pela foto do celular — mesmo ângulo todo dia, comparação com ontem e alerta quando para.</p>
+</header>
+<main>
+<div class="aviso"><b>Protótipo honesto:</b> a comparação é por <b>diferença de imagem</b> (pixels que mudaram). Ela não reconhece objetos, não sabe o que é parede ou cimento e <b>não substitui engenheiro ou fiscal</b>. Foto de ângulo diferente gera diferença falsa — por isso o enquadramento guiado, sempre do mesmo lugar.</div>
+
+<section class="kpis">
+<div class="kpi"><b id="kpiDias">0</b><span>dias acompanhados</span></div>
+<div class="kpi"><b id="kpiAvanco">0%</b><span>avanço estimado</span></div>
+<div class="kpi"><b id="kpiAlertas">0</b><span>alertas abertos</span></div>
+<div class="kpi"><b id="kpiEntregas">0</b><span>entregas conferidas</span></div>
+</section>
+
+<section class="card">
+<h2>🏗️ A obra</h2>
+<div class="grid2">
+<div><label for="obraNome">Nome da obra</label><input id="obraNome" placeholder="Ex.: Casa do Tarumã"></div>
+<div><label for="obraLocal">Endereço / bairro</label><input id="obraLocal" placeholder="Ex.: Tarumã, Manaus"></div>
+<div><label for="obraResp">Responsável pelas fotos</label><input id="obraResp" placeholder="Nome de quem fotografa todo dia"></div>
+<div><label for="obraDono">Dono (recebe o relatório)</label><input id="obraDono" placeholder="Nome do dono da obra"></div>
+</div>
+<button id="btnSalvarObra">Salvar obra neste aparelho</button>
+<p class="mut" id="msgObra"></p>
+</section>
+
+<section class="card">
+<h2>🎬 Demonstração</h2>
+<p class="mut">Obra desenhada de mentira, 7 dias: terreno → fundação → paredes subindo → laje → reboco → pintura. Serve para ver o sistema funcionando sem obra real.</p>
+<div class="btnrow">
+<button id="btnDemo">Carregar demonstração (7 dias)</button>
+<button id="btnDiaSeguinte" class="sec">▶️ Simular dia seguinte</button>
+<button id="btnDiaParado" class="sec">⏸️ Simular dia parado</button>
+<button id="btnLimpar" class="sec">Apagar tudo deste aparelho</button>
+</div>
+</section>
+
+<section class="card">
+<h2>📸 Foto do dia</h2>
+<p class="mut">Mesmo lugar, mesmo ângulo, todo dia. A foto de ontem aparece transparente na tela para você alinhar.</p>
+<div class="grid2">
+<div><label for="estoqueCimento">Cimento no estoque (sacos)</label><input id="estoqueCimento" type="number" min="0" value="20"></div>
+<div><label for="estoqueFerro">Ferro no estoque (barras)</label><input id="estoqueFerro" type="number" min="0" value="40"></div>
+</div>
+<h3>Checklist de segurança de hoje</h3>
+<div class="checks">
+<label><input type="checkbox" id="chkCapacete" checked> Capacete em todos</label>
+<label><input type="checkbox" id="chkBota" checked> Bota em todos</label>
+<label><input type="checkbox" id="chkAndaime" checked> Andaime firme e amarrado</label>
+</div>
+<div class="btnrow">
+<button id="btnCamera">📷 Abrir câmera guiada</button>
+<button id="btnGaleria" class="sec">🖼️ Enviar foto da galeria</button>
+</div>
+<input type="file" id="arquivoFoto" accept="image/*" hidden>
+<div id="cameraWrap">
+<video id="video" autoplay playsinline muted></video>
+<img id="ghost" alt="">
+<div class="moldura"><span>mesmo ângulo de ontem</span></div>
+</div>
+<button id="btnCapturar" style="display:none">📸 Tirar a foto do dia</button>
+<button id="btnFecharCamera" class="sec" style="display:none">Fechar câmera</button>
+<p class="mut" id="msgCamera"></p>
+</section>
+
+<section class="card">
+<h2>🗓️ Linha do tempo</h2>
+<div class="timeline" id="timeline"></div>
+<p class="mut" id="msgTimeline"></p>
+</section>
+
+<section class="card">
+<h2>🔍 Antes e depois</h2>
+<div class="grid2">
+<div><label for="selAntes">Foto de antes</label><select id="selAntes"></select></div>
+<div><label for="selDepois">Foto de depois</label><select id="selDepois"></select></div>
+</div>
+<div class="comp" style="margin-top:12px">
+<img id="imgAntes" alt="Foto de antes">
+<img id="imgDepois" alt="Foto de depois">
+<span class="rot" id="rotAntes">antes</span><span class="rot" id="rotDepois">depois</span>
+</div>
+<label for="sliderComp">Arraste para revelar o depois</label>
+<input type="range" id="sliderComp" min="0" max="100" value="50">
+<p class="grande" id="resultadoDiff">Escolha duas fotos para comparar.</p>
+<h3>Mapa de diferença <span class="mut">(vermelho = onde a imagem mudou)</span></h3>
+<canvas id="mapaDiff" width="320" height="200"></canvas>
+</section>
+
+<section class="card">
+<h2>🚨 Alertas</h2>
+<div id="alertas"></div>
+</section>
+
+<section class="card">
+<h2>🚚 Entrega de material</h2>
+<div class="grid2">
+<div><label for="entItem">Item</label><input id="entItem" placeholder="Ex.: Cimento 50kg"></div>
+<div><label for="entComprada">Quantidade comprada</label><input id="entComprada" type="number" min="0" placeholder="50"></div>
+<div><label for="entChegou">Quantidade que chegou</label><input id="entChegou" type="number" min="0" placeholder="46"></div>
+<div><label for="entFoto">Foto da entrega (opcional)</label><input id="entFoto" type="file" accept="image/*"></div>
+</div>
+<button id="btnEntrega">Registrar entrega</button>
+<div id="entregas"></div>
+</section>
+
+<section class="card">
+<h2>📋 Relatório semanal</h2>
+<div id="relatorio"></div>
+<button id="btnCopiar">📲 Copiar relatório para WhatsApp</button>
+<p class="mut" id="msgCopiar"></p>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const CHAVE="olho-da-obra-v1";
+let estado={obra:{nome:"",local:"",resp:"",dono:""},fotos:[],entregas:[]};
+let stream=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function hojeISO(d){d=d||new Date();return d.toISOString().slice(0,10)}
+function addDias(iso,n){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return hojeISO(d)}
+function fmtData(iso){const p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(estado))}catch(e){}}
+function carregar(){try{const s=localStorage.getItem(CHAVE);if(s)estado=JSON.parse(s)}catch(e){}}
+
+/* ---------- diferença de pixels (função pura, testável) ---------- */
+function diffPercent(a,b,limiar){
+  limiar=limiar==null?36:limiar;
+  const n=Math.min(a.length,b.length)/4;let mudou=0;
+  for(let i=0;i<n*4;i+=4){
+    const d=(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]))/3;
+    if(d>limiar)mudou++;
+  }
+  return n?mudou/n*100:0;
+}
+function interpretar(pct){
+  if(pct<2)return{tipo:"parado",texto:"Mudou quase nada ("+pct.toFixed(1)+"%). Possível dia parado — ou a foto saiu idêntica."};
+  if(pct<8)return{tipo:"conferir",texto:"Mudou pouco ("+pct.toFixed(1)+"%), só numa parte da imagem. Vale conferir de perto o que foi feito."};
+  return{tipo:"avancou",texto:"Mudou bastante ("+pct.toFixed(1)+"% da imagem). Sinal de obra avançando."};
+}
+function pixelsDe(src,w,h){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);res(x.getImageData(0,0,w,h));};
+    img.onerror=rej;img.src=src;
+  });
+}
+async function compararFotos(fa,fb){
+  const W=160,H=100;
+  const [ia,ib]=await Promise.all([pixelsDe(fa.src,W,H),pixelsDe(fb.src,W,H)]);
+  const pct=diffPercent(ia.data,ib.data);
+  const mapa=document.createElement("canvas");mapa.width=W*2;mapa.height=H*2;
+  const mx=mapa.getContext("2d");const out=mx.createImageData(W,H);
+  for(let i=0;i<ia.data.length;i+=4){
+    const d=(Math.abs(ia.data[i]-ib.data[i])+Math.abs(ia.data[i+1]-ib.data[i+1])+Math.abs(ia.data[i+2]-ib.data[i+2]))/3;
+    if(d>36){out.data[i]=255;out.data[i+1]=40;out.data[i+2]=40;out.data[i+3]=255;}
+    else{const g=(ib.data[i]+ib.data[i+1]+ib.data[i+2])/3;out.data[i]=g*.45;out.data[i+1]=g*.45;out.data[i+2]=g*.5;out.data[i+3]=255;}
+  }
+  const tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+  tmp.getContext("2d").putImageData(out,0,0);
+  mx.imageSmoothingEnabled=false;mx.drawImage(tmp,0,0,W*2,H*2);
+  return{pct,mapa};
+}
+
+/* ---------- obra de demonstração desenhada ---------- */
+const ETAPAS=["Terreno limpo","Fundação","Paredes baixas","Paredes subindo","Laje","Reboco","Pintura","Acabamento","Quase pronta","Obra entregue"];
+function desenharObra(etapa){
+  const c=document.createElement("canvas");c.width=640;c.height=400;const x=c.getContext("2d");
+  const ceu=x.createLinearGradient(0,0,0,300);ceu.addColorStop(0,"#7ec8f7");ceu.addColorStop(1,"#dff3ff");
+  x.fillStyle=ceu;x.fillRect(0,0,640,400);
+  x.fillStyle="#fff6b0";x.beginPath();x.arc(560,55,30,0,7);x.fill();
+  x.fillStyle="rgba(255,255,255,.9)";
+  [[90,55],[150,45],[420,70]].forEach(p=>{x.beginPath();x.ellipse(p[0],p[1],46,16,0,0,7);x.fill();});
+  // vizinhos fixos (mesmo ângulo sempre)
+  x.fillStyle="#b8a58c";x.fillRect(18,205,95,95);x.fillStyle="#8a4b2a";
+  x.beginPath();x.moveTo(8,205);x.lineTo(65,165);x.lineTo(123,205);x.fill();
+  x.fillStyle="#9db3a8";x.fillRect(528,215,95,85);x.fillStyle="#6e3b22";
+  x.beginPath();x.moveTo(518,215);x.lineTo(575,178);x.lineTo(633,215);x.fill();
+  x.fillStyle="#3e7d32";x.beginPath();x.arc(140,250,34,0,7);x.fill();x.fillRect(135,270,10,34);
+  // chão
+  x.fillStyle="#c9a86a";x.fillRect(0,300,640,100);
+  x.fillStyle="#b8935a";for(let i=0;i<40;i++)x.fillRect((i*67)%640,308+(i*29)%80,26,5);
+  const bx=210,bw=230,base=302;
+  if(etapa>=1){x.fillStyle="#8d8d8d";x.fillRect(bx-12,base-16,bw+24,16);
+    x.strokeStyle="#666";for(let i=0;i<8;i++){x.beginPath();x.moveTo(bx+i*32,base-16);x.lineTo(bx+i*32,base-44);x.stroke();}}
+  const alturas=[0,0,55,120,150,150,150,150,150,150];
+  const alt=alturas[etapa];
+  if(alt>0){
+    x.fillStyle=etapa>=6?"#f2c14e":etapa>=5?"#d8cfc0":"#b56545";
+    x.fillRect(bx,base-16-alt,bw,alt);
+    if(etapa<5){x.strokeStyle="rgba(90,40,20,.55)";x.lineWidth=2;
+      for(let yy=base-16-alt+14;yy<base-16;yy+=14){x.beginPath();x.moveTo(bx,yy);x.lineTo(bx+bw,yy);x.stroke();}
+      for(let xx=bx+18;xx<bx+bw;xx+=36){x.beginPath();x.moveTo(xx,base-16-alt);x.lineTo(xx,base-16);x.stroke();}}
+  }
+  if(etapa>=4){x.fillStyle="#7a7a7a";x.fillRect(bx-14,base-16-alt-16,bw+28,16);
+    x.fillStyle="#5d4037";x.beginPath();x.moveTo(bx-22,base-16-alt-16);x.lineTo(bx+bw/2,base-16-alt-66);x.lineTo(bx+bw+22,base-16-alt-16);x.fill();}
+  if(etapa>=7){
+    x.fillStyle="#4a2f1d";x.fillRect(bx+92,base-96,46,80);
+    x.fillStyle="#bfe8ff";x.fillRect(bx+22,base-128,52,46);x.fillRect(bx+156,base-128,52,46);
+    x.strokeStyle="#4a2f1d";x.lineWidth=4;x.strokeRect(bx+22,base-128,52,46);x.strokeRect(bx+156,base-128,52,46);
+  }
+  if(etapa>=8){x.fillStyle="#3e7d32";x.fillRect(bx-30,base-8,bw+60,8);
+    x.fillStyle="#fff";x.font="bold 17px sans-serif";x.fillText("QUASE PRONTA",bx+52,base-178);}
+  if(etapa>=9){x.fillStyle="#c62828";x.font="bold 22px sans-serif";x.fillText("ENTREGUE ✓",bx+58,base-178);}
+  // pilha de material diminui com a etapa
+  const sacos=Math.max(0,10-etapa*1.4);
+  x.fillStyle="#d7ccc8";for(let i=0;i<sacos;i++)x.fillRect(468+(i%3)*30,282-Math.floor(i/3)*15,27,13);
+  x.strokeStyle="#555";x.lineWidth=3;for(let i=0;i<Math.max(0,6-etapa);i++){x.beginPath();x.moveTo(150,296-i*5);x.lineTo(205,296-i*5);x.stroke();}
+  // trabalhadores com capacete
+  [[180,300],[462,300]].forEach(p=>{
+    x.fillStyle="#1565c0";x.fillRect(p[0]-7,p[1]-42,14,26);
+    x.fillStyle="#333";x.fillRect(p[0]-7,p[1]-16,6,16);x.fillRect(p[0]+2,p[1]-16,6,16);
+    x.fillStyle="#f2c094";x.beginPath();x.arc(p[0],p[1]-50,8,0,7);x.fill();
+    x.fillStyle="#ffd23f";x.beginPath();x.arc(p[0],p[1]-53,10,Math.PI,0);x.fill();x.fillRect(p[0]-12,p[1]-54,24,4);
+  });
+  x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,368,640,32);
+  x.fillStyle="#fff";x.font="bold 16px sans-serif";
+  x.fillText("DEMONSTRAÇÃO — "+ETAPAS[etapa],14,389);
+  return c.toDataURL("image/jpeg",.85);
+}
+function fotoDemo(etapa,data,parado){
+  return{id:uid(),data,src:desenharObra(etapa),origem:"demonstração",etapa,
+    rotulo:ETAPAS[etapa]+(parado?" (dia parado)":""),
+    estoque:{cimento:Math.max(0,Math.round(34-etapa*4)),ferro:Math.max(0,Math.round(60-etapa*7))},
+    checklist:{capacete:true,bota:true,andaime:true},diffAnterior:null};
+}
+async function registrarDiff(foto){
+  const i=estado.fotos.indexOf(foto);
+  if(i>0){const r=await compararFotos(estado.fotos[i-1],foto);foto.diffAnterior=r.pct;}
+  salvar();render();
+}
+function carregarDemo(){
+  estado.obra={nome:"Casa no Tarumã (demonstração)",local:"Tarumã, Manaus",resp:"Responsável da obra",dono:"Dono da obra"};
+  estado.fotos=[];const hoje=hojeISO();
+  for(let e=0;e<7;e++)estado.fotos.push(fotoDemo(e,addDias(hoje,e-6),false));
+  if(!estado.entregas.length)estado.entregas=[
+    {id:uid(),item:"Cimento 50kg (sacos)",comprada:50,chegou:46,foto:"",data:addDias(hoje,-4)},
+    {id:uid(),item:"Tijolo cerâmico (milheiros)",comprada:4,chegou:4,foto:"",data:addDias(hoje,-2)}];
+  preencherObra();salvar();render();
+  estado.fotos.slice(1).forEach(f=>registrarDiff(f));
+}
+async function simularDia(parado){
+  const ultima=estado.fotos[estado.fotos.length-1];
+  if(!ultima||ultima.origem!=="demonstração"){carregarDemo();return;}
+  const etapa=parado?ultima.etapa:Math.min(ETAPAS.length-1,ultima.etapa+1);
+  const f=fotoDemo(etapa,addDias(ultima.data,1),parado);
+  if(parado){f.estoque={cimento:Math.max(0,ultima.estoque.cimento-3),ferro:ultima.estoque.ferro};}
+  estado.fotos.push(f);salvar();render();await registrarDiff(f);
+}
+
+/* ---------- foto real ---------- */
+function lerChecklist(){return{capacete:$("chkCapacete").checked,bota:$("chkBota").checked,andaime:$("chkAndaime").checked}}
+function lerEstoque(){return{cimento:+$("estoqueCimento").value||0,ferro:+$("estoqueFerro").value||0}}
+async function adicionarFoto(src,origem){
+  const f={id:uid(),data:hojeISO(),src,origem,rotulo:"Foto do dia",
+    estoque:lerEstoque(),checklist:lerChecklist(),diffAnterior:null};
+  estado.fotos.push(f);salvar();render();await registrarDiff(f);
+  $("msgCamera").textContent="Foto registrada em "+fmtData(f.data)+". Veja a comparação e os alertas abaixo.";
+}
+async function abrirCamera(){
+  $("msgCamera").textContent="";
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $("msgCamera").textContent="Este aparelho/navegador não liberou a câmera aqui. Envie a foto pela galeria, que funciona igual.";return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    $("video").srcObject=stream;$("cameraWrap").style.display="block";
+    $("btnCapturar").style.display="block";$("btnFecharCamera").style.display="block";
+    const ultima=estado.fotos[estado.fotos.length-1];
+    if(ultima){$("ghost").src=ultima.src;$("ghost").style.display="block";}
+    else $("ghost").style.display="none";
+  }catch(e){
+    $("msgCamera").textContent="Câmera não autorizada ou indisponível. Sem problema: tire a foto no aplicativo da câmera e envie pela galeria aqui embaixo.";
+  }
+}
+function fecharCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  $("cameraWrap").style.display="none";$("btnCapturar").style.display="none";$("btnFecharCamera").style.display="none";
+}
+function capturar(){
+  const v=$("video");if(!v.videoWidth)return;
+  const c=document.createElement("canvas");const esc=Math.min(1,800/v.videoWidth);
+  c.width=v.videoWidth*esc;c.height=v.videoHeight*esc;
+  c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  fecharCamera();adicionarFoto(c.toDataURL("image/jpeg",.85),"câmera");
+}
+function arquivoParaFoto(file,cb){
+  const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{const c=document.createElement("canvas");const esc=Math.min(1,800/img.width);
+    c.width=img.width*esc;c.height=img.height*esc;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);cb(c.toDataURL("image/jpeg",.85));};
+  img.src=url;
+}
+
+/* ---------- alertas, KPIs, relatório ---------- */
+function gerarAlertas(){
+  const a=[];const fs=estado.fotos;if(!fs.length)return a;
+  const ult=fs[fs.length-1],pen=fs[fs.length-2],ante=fs[fs.length-3];
+  if(ult.data<hojeISO())a.push({nivel:"medio",texto:"Sem foto hoje. Última foto em "+fmtData(ult.data)+". Peça a foto do dia ao responsável."});
+  const diffs=fs.slice(-2).map(f=>f.diffAnterior).filter(v=>v!=null);
+  if(pen&&ante&&pen.diffAnterior!=null&&ult.diffAnterior!=null&&pen.diffAnterior<2&&ult.diffAnterior<2)
+    a.push({nivel:"alto",texto:"Obra parada há 2 dias: as últimas fotos são quase iguais à anterior. Cobrar explicação do responsável."});
+  else if(ult.diffAnterior!=null&&ult.diffAnterior<2)
+    a.push({nivel:"medio",texto:"A foto de hoje é quase igual à de ontem ("+ult.diffAnterior.toFixed(1)+"% de mudança). Possível dia parado."});
+  if(pen&&ult.estoque&&pen.estoque){
+    const caiu=(pen.estoque.cimento-ult.estoque.cimento)+(pen.estoque.ferro-ult.estoque.ferro);
+    if(caiu>0&&ult.diffAnterior!=null&&ult.diffAnterior<2)
+      a.push({nivel:"alto",texto:"Material diminuindo sem avanço: estoque caiu "+caiu+" itens e a foto quase não mudou. Conferir para onde foi o material."});
+  }
+  if(ult.checklist){
+    const faltas=[];if(!ult.checklist.capacete)faltas.push("capacete");
+    if(!ult.checklist.bota)faltas.push("bota");if(!ult.checklist.andaime)faltas.push("andaime seguro");
+    if(faltas.length)a.push({nivel:"alto",texto:"Segurança: faltando "+faltas.join(", ")+" no checklist de hoje."});
+  }
+  estado.entregas.forEach(e=>{if(e.chegou<e.comprada)
+    a.push({nivel:"medio",texto:"Entrega divergente: "+e.item+" — comprou "+e.comprada+", chegou "+e.chegou+" (faltam "+(e.comprada-e.chegou)+")."});});
+  return a;
+}
+function avancoEstimado(){
+  const fs=estado.fotos;if(!fs.length)return 0;
+  const ult=fs[fs.length-1];
+  if(ult.etapa!=null)return Math.round(ult.etapa/(ETAPAS.length-1)*100);
+  const soma=fs.reduce((s,f)=>s+(f.diffAnterior||0),0);
+  return Math.min(90,Math.round(soma));
+}
+function textoRelatorio(){
+  const fs=estado.fotos,alertas=gerarAlertas();
+  const linhas=["👁️ OLHO DA OBRA — relatório semanal",
+    "Obra: "+(estado.obra.nome||"sem nome")+(estado.obra.local?" ("+estado.obra.local+")":""),
+    "Dias com foto: "+new Set(fs.map(f=>f.data)).size,
+    "Avanço estimado: "+avancoEstimado()+"% (estimativa por foto, não é medição de engenheiro)"];
+  if(fs.length){const ult=fs[fs.length-1];
+    linhas.push("Última foto: "+fmtData(ult.data)+" — "+ult.rotulo);
+    if(ult.diffAnterior!=null)linhas.push("Mudança desde a foto anterior: "+ult.diffAnterior.toFixed(1)+"% da imagem");
+    if(ult.estoque)linhas.push("Estoque: "+ult.estoque.cimento+" sacos de cimento, "+ult.estoque.ferro+" barras de ferro");}
+  linhas.push("Entregas conferidas: "+estado.entregas.length);
+  estado.entregas.forEach(e=>linhas.push("• "+e.item+": comprou "+e.comprada+", chegou "+e.chegou+(e.chegou<e.comprada?" ⚠️ faltam "+(e.comprada-e.chegou):" ✓")));
+  linhas.push(alertas.length?"Alertas abertos:":"Sem alertas abertos. ✓");
+  alertas.forEach(a=>linhas.push("• "+a.texto));
+  return linhas.join("\n");
+}
+
+/* ---------- render ---------- */
+function preencherObra(){
+  $("obraNome").value=estado.obra.nome||"";$("obraLocal").value=estado.obra.local||"";
+  $("obraResp").value=estado.obra.resp||"";$("obraDono").value=estado.obra.dono||"";
+}
+function rotuloFoto(f,i){return "Dia "+(i+1)+" · "+fmtData(f.data)+" · "+f.rotulo}
+async function atualizarComparacao(){
+  const a=estado.fotos[+$("selAntes").value],b=estado.fotos[+$("selDepois").value];
+  if(!a||!b){$("resultadoDiff").textContent="Escolha duas fotos para comparar.";return;}
+  $("imgAntes").src=a.src;$("imgDepois").src=b.src;
+  const r=await compararFotos(a,b);
+  const inter=interpretar(r.pct);
+  $("resultadoDiff").innerHTML="<b>"+inter.texto+"</b>";
+  const mapa=$("mapaDiff");mapa.getContext("2d").drawImage(r.mapa,0,0,mapa.width,mapa.height);
+}
+function render(){
+  const fs=estado.fotos,alertas=gerarAlertas();
+  $("kpiDias").textContent=new Set(fs.map(f=>f.data)).size;
+  $("kpiAvanco").textContent=avancoEstimado()+"%";
+  $("kpiAlertas").textContent=alertas.length;
+  $("kpiEntregas").textContent=estado.entregas.length;
+  $("timeline").innerHTML=fs.map((f,i)=>
+    '<div class="foto"><img src="'+f.src+'" alt=""><div><b>Dia '+(i+1)+'</b> · '+fmtData(f.data)+
+    '<br>'+f.rotulo+' <span class="tag">'+f.origem+'</span>'+
+    (f.diffAnterior!=null?'<br>Mudança: '+f.diffAnterior.toFixed(1)+'%':'')+
+    (f.estoque?'<br>Cimento '+f.estoque.cimento+' · Ferro '+f.estoque.ferro:'')+'</div></div>').join("");
+  $("msgTimeline").textContent=fs.length?"":"Nenhuma foto ainda. Carregue a demonstração ou tire a foto do dia.";
+  const opcoes=fs.map((f,i)=>'<option value="'+i+'">'+rotuloFoto(f,i)+'</option>').join("");
+  const antesAtual=$("selAntes").value,depoisAtual=$("selDepois").value;
+  $("selAntes").innerHTML=opcoes;$("selDepois").innerHTML=opcoes;
+  if(fs.length>1){
+    $("selAntes").value=antesAtual!==""&&+antesAtual<fs.length?antesAtual:fs.length-2;
+    $("selDepois").value=depoisAtual!==""&&+depoisAtual<fs.length?depoisAtual:fs.length-1;
+  }
+  $("alertas").innerHTML=alertas.length
+    ?alertas.map(a=>'<div class="alerta '+a.nivel+'">'+(a.nivel==="alto"?"🔴":a.nivel==="medio"?"🟡":"🟢")+" "+a.texto+"</div>").join("")
+    :'<div class="alerta ok">🟢 Nenhum alerta aberto. Obra andando, foto em dia e material conferindo.</div>';
+  $("entregas").innerHTML=estado.entregas.map(e=>
+    '<div class="entrega">'+(e.foto?'<img src="'+e.foto+'" alt="">':"")+
+    "<div><b>"+e.item+"</b> · "+fmtData(e.data)+"<br>Comprou "+e.comprada+" · chegou "+e.chegou+" — "+
+    (e.chegou<e.comprada?'<span class="diverg">faltam '+(e.comprada-e.chegou)+"</span>":'<span class="confere">confere ✓</span>')+"</div></div>").join("");
+  $("relatorio").textContent=textoRelatorio();
+  atualizarComparacao();
+}
+
+/* ---------- eventos ---------- */
+$("btnSalvarObra").onclick=()=>{
+  estado.obra={nome:$("obraNome").value.trim(),local:$("obraLocal").value.trim(),
+    resp:$("obraResp").value.trim(),dono:$("obraDono").value.trim()};
+  salvar();render();$("msgObra").textContent="Obra salva neste aparelho.";
+};
+$("btnDemo").onclick=carregarDemo;
+$("btnDiaSeguinte").onclick=()=>simularDia(false);
+$("btnDiaParado").onclick=()=>simularDia(true);
+$("btnLimpar").onclick=()=>{estado={obra:{nome:"",local:"",resp:"",dono:""},fotos:[],entregas:[]};salvar();preencherObra();render();};
+$("btnCamera").onclick=abrirCamera;
+$("btnFecharCamera").onclick=fecharCamera;
+$("btnCapturar").onclick=capturar;
+$("btnGaleria").onclick=()=>$("arquivoFoto").click();
+$("arquivoFoto").onchange=e=>{const f=e.target.files[0];if(f)arquivoParaFoto(f,src=>adicionarFoto(src,"galeria"));e.target.value="";};
+$("selAntes").onchange=atualizarComparacao;
+$("selDepois").onchange=atualizarComparacao;
+$("sliderComp").oninput=e=>{$("imgDepois").style.clipPath="inset(0 0 0 "+e.target.value+"%)";};
+$("btnEntrega").onclick=()=>{
+  const item=$("entItem").value.trim();if(!item){alert("Informe o item entregue.");return;}
+  const base={id:uid(),item,comprada:+$("entComprada").value||0,chegou:+$("entChegou").value||0,foto:"",data:hojeISO()};
+  const file=$("entFoto").files[0];
+  const fim=()=>{estado.entregas.push(base);salvar();render();
+    $("entItem").value="";$("entComprada").value="";$("entChegou").value="";$("entFoto").value="";};
+  if(file)arquivoParaFoto(file,src=>{base.foto=src;fim();});else fim();
+};
+$("btnCopiar").onclick=async()=>{
+  const txt=textoRelatorio();
+  try{await navigator.clipboard.writeText(txt);$("msgCopiar").textContent="Relatório copiado. Cole no WhatsApp do dono.";}
+  catch(e){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();
+    document.execCommand("copy");t.remove();$("msgCopiar").textContent="Relatório copiado. Cole no WhatsApp do dono.";}
+};
+
+carregar();preencherObra();
+if(!estado.fotos.length)carregarDemo();else render();
+</script>
+</body>
+</html>
